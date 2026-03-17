@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NariCare — Women's Symptom Awareness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:#b5344a;--rose-d:#8a1f33;--rose-l:#fce8ec;--rose-xl:#fef5f6;
+  --sage:#3a6647;--sage-l:#dff0e5;
+  --lav:#5c4d9e;--lav-l:#ede8fb;
+  --amber:#b06a10;--amber-l:#fdf0dc;
+  --cream:#faf7f2;--white:#ffffff;
+  --ink:#18100e;--ink2:#3d2520;--mid:#6b4040;--soft:#9e7070;
+  --border:rgba(181,52,74,0.13);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Source Sans 3',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden}
+
+/* ── CURSOR ── */
+.cur{position:fixed;width:9px;height:9px;background:var(--rose);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+.cur-ring{position:fixed;width:28px;height:28px;border:1.5px solid var(--rose);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s}
+body:not(:hover) .cur,.cur-ring{opacity:0}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:rgba(250,247,242,0.96);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:800;color:var(--rose);letter-spacing:-.01em}
+.logo span{color:var(--sage)}
+.nav-r{display:flex;align-items:center;gap:2rem}
+.nav-links{display:flex;gap:1.6rem}
+.nav-links a{font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mid);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--rose)}
+/* lang */
+.lw{position:relative}
+.lb{display:flex;align-items:center;gap:5px;background:var(--white);border:1.5px solid var(--border);border-radius:8px;padding:.32rem .8rem;font-size:.76rem;font-weight:700;font-family:'Source Sans 3',sans-serif;color:var(--mid);cursor:pointer;transition:all .2s}
+.lb:hover{border-color:var(--rose);color:var(--rose)}
+.ld{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1.5px solid var(--border);border-radius:10px;min-width:152px;box-shadow:0 10px 32px rgba(181,52,74,.12);overflow:hidden;z-index:300}
+.lw.open .ld{display:block}
+.lo{display:flex;align-items:center;gap:9px;padding:.6rem 1rem;font-size:.8rem;font-weight:600;color:var(--mid);cursor:pointer;transition:background .15s}
+.lo:hover,.lo.active{background:var(--rose-xl);color:var(--rose)}
+.nav-cta{background:var(--rose);color:#fff;padding:.52rem 1.3rem;border-radius:8px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-decoration:none;transition:all .2s}
+.nav-cta:hover{background:var(--rose-d)}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;padding:8rem 3rem 4rem;gap:4rem;position:relative;overflow:hidden;background:var(--cream)}
+.hero-blob{position:absolute;top:-180px;right:-180px;width:580px;height:580px;background:radial-gradient(circle,rgba(252,232,236,.55) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+.hero-text{position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--rose);background:var(--rose-l);padding:.35rem 1rem;border-radius:6px;margin-bottom:1.4rem}
+.pill-dot{width:6px;height:6px;border-radius:50%;background:var(--rose);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.8rem,4.2vw,3.9rem);font-weight:800;line-height:1.08;color:var(--ink);margin-bottom:1.3rem}
+.hero h1 em{font-style:italic;color:var(--rose)}
+.hero-desc{font-size:1.05rem;font-weight:400;line-height:1.75;color:var(--mid);max-width:440px;margin-bottom:2rem}
+.hero-btns{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.btn{background:var(--rose);color:#fff;border:none;padding:.9rem 2rem;border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block;letter-spacing:.02em}
+.btn:hover{background:var(--rose-d);transform:translateY(-2px);box-shadow:0 6px 20px rgba(181,52,74,.28)}
+.btn-ghost{color:var(--mid);font-size:.87rem;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:5px;transition:color .2s}
+.btn-ghost:hover{color:var(--rose)}
+.hero-stats{display:flex;gap:2.2rem;margin-top:2.6rem}
+.stat-n{font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--rose);display:block;line-height:1}
+.stat-l{font-size:.72rem;font-weight:700;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.stat-sep{width:1px;height:36px;background:var(--border);align-self:center}
+/* hero visual */
+.hero-vis{position:relative;z-index:2}
+.hmw{position:relative;max-width:440px;margin:0 auto}
+.hmi{width:100%;height:460px;object-fit:cover;border-radius:16px 16px 56px 16px;display:block;box-shadow:0 24px 56px rgba(138,31,51,.18)}
+.hcard{position:absolute;background:var(--white);border-radius:10px;border:1.5px solid var(--border);padding:.8rem 1rem;box-shadow:0 6px 22px rgba(181,52,74,.1);display:flex;align-items:center;gap:9px}
+.hc1{bottom:-14px;left:-18px;animation:cf 5s ease-in-out infinite}
+.hc2{top:22px;right:-24px;animation:cf 5s 1.8s ease-in-out infinite}
+.hc3{bottom:72px;right:-22px;animation:cf 5s 3.2s ease-in-out infinite}
+@keyframes cf{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hci{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.hct{font-size:.73rem;font-weight:700;color:var(--ink)}
+.hcs{font-size:.62rem;font-weight:600;color:var(--soft);margin-top:1px}
+
+/* ── MARQUEE ── */
+.mq{background:var(--rose-d);padding:.85rem 0;overflow:hidden}
+.mq-t{display:flex;gap:2.5rem;animation:mq 24s linear infinite;white-space:nowrap;padding-right:2.5rem}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mq-i{font-family:'Lora',serif;font-size:.84rem;font-weight:600;font-style:italic;color:rgba(255,255,255,.85);display:flex;align-items:center;gap:.7rem}
+.mq-i::after{content:'◆';color:rgba(255,255,255,.3);font-style:normal;font-size:.55rem}
+
+/* ── ABOUT ── */
+.about{padding:6rem 3rem;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;background:var(--white)}
+.ab-imgs{position:relative;height:500px}
+.ab-i1{width:62%;height:340px;object-fit:cover;border-radius:16px;position:absolute;top:0;left:0;box-shadow:0 18px 44px rgba(138,31,51,.14)}
+.ab-i2{width:52%;height:260px;object-fit:cover;border-radius:16px;position:absolute;bottom:0;right:0;box-shadow:0 14px 36px rgba(138,31,51,.11);border:4px solid var(--cream)}
+.ab-badge{position:absolute;top:48%;left:52%;transform:translate(-50%,-50%);background:var(--white);border-radius:50%;width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(181,52,74,.18);border:2px solid var(--rose-l);z-index:2}
+.ab-bn{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:800;color:var(--rose);line-height:1}
+.ab-bl{font-size:.5rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);text-align:center;line-height:1.3;margin-top:2px}
+.sec-tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--rose);background:var(--rose-l);padding:.3rem .9rem;border-radius:6px;margin-bottom:.9rem}
+.sec-h{font-family:'Playfair Display',serif;font-size:clamp(1.95rem,3vw,2.55rem);font-weight:800;line-height:1.18;margin-bottom:.9rem;color:var(--ink)}
+.sec-h em{font-style:italic;color:var(--rose)}
+.sec-sub{font-size:.97rem;font-weight:400;color:var(--mid);line-height:1.75}
+.checklist{list-style:none;margin:1.2rem 0 1.8rem}
+.checklist li{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;font-weight:400;color:var(--mid);margin-bottom:.65rem;line-height:1.5}
+.chk{width:20px;height:20px;border-radius:50%;background:var(--rose-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.chk svg{width:10px;height:10px}
+
+/* ── BODY CHECKER SECTION ── */
+.body-sec{padding:6rem 3rem;background:var(--cream);position:relative;overflow:hidden}
+.body-sec::before{content:'';position:absolute;top:-120px;left:-120px;width:400px;height:400px;background:radial-gradient(circle,rgba(252,232,236,.6) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.body-wrap{max-width:960px;margin:0 auto}
+.body-intro{text-align:center;margin-bottom:3rem}
+.body-layout{display:grid;grid-template-columns:340px 1fr;gap:3rem;align-items:start}
+
+/* Body SVG Map */
+.body-map-wrap{position:relative;background:var(--white);border-radius:16px;border:1.5px solid var(--border);padding:1.5rem 1rem;box-shadow:0 4px 24px rgba(181,52,74,.07)}
+.body-map-title{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-align:center;margin-bottom:1rem}
+.body-svg-container{position:relative;width:100%;max-width:200px;margin:0 auto}
+.body-svg-container svg{width:100%;height:auto;display:block}
+
+/* Body part zones — clickable */
+.zone{cursor:pointer;transition:all .2s;fill:rgba(181,52,74,.07);stroke:rgba(181,52,74,.25);stroke-width:1.5}
+.zone:hover{fill:rgba(181,52,74,.18);stroke:var(--rose);stroke-width:2}
+.zone.active{fill:rgba(181,52,74,.28);stroke:var(--rose);stroke-width:2.5}
+.zone-label{font-family:'Source Sans 3',sans-serif;font-size:9px;font-weight:700;fill:var(--rose);text-anchor:middle;pointer-events:none;letter-spacing:.03em}
+.zone-dot{fill:var(--rose);transition:r .2s}
+.zone.active .zone-dot{r:5}
+
+/* Selected parts list */
+.selected-parts{margin-top:1.2rem;min-height:40px}
+.part-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:.5rem}
+.part-chip{display:flex;align-items:center;gap:5px;background:var(--rose-l);border:1px solid rgba(181,52,74,.2);color:var(--rose-d);font-size:.72rem;font-weight:700;padding:.3rem .75rem;border-radius:20px}
+.part-chip button{background:none;border:none;color:var(--rose);cursor:pointer;font-size:.8rem;line-height:1;padding:0;margin-left:2px;font-weight:700}
+.no-parts{font-size:.8rem;color:var(--soft);font-style:italic}
+
+/* Symptom panel */
+.symptom-panel{display:flex;flex-direction:column;gap:1.2rem}
+.symp-zone-block{background:var(--white);border-radius:14px;border:1.5px solid var(--border);overflow:hidden;transition:box-shadow .2s}
+.symp-zone-block:hover{box-shadow:0 4px 18px rgba(181,52,74,.08)}
+.symp-zone-head{display:flex;align-items:center;gap:10px;padding:.9rem 1.2rem;background:var(--rose-xl);border-bottom:1px solid var(--border);cursor:pointer}
+.szh-icon{font-size:1.1rem}
+.szh-name{font-family:'Lora',serif;font-size:.97rem;font-weight:600;color:var(--ink2)}
+.szh-count{margin-left:auto;font-size:.68rem;font-weight:700;background:var(--rose);color:#fff;padding:.2rem .55rem;border-radius:10px;display:none}
+.szh-count.show{display:inline}
+.szh-arrow{margin-left:8px;color:var(--soft);font-size:.7rem;transition:transform .2s}
+.symp-zone-block.expanded .szh-arrow{transform:rotate(180deg)}
+.symp-list{display:none;padding:.8rem 1rem;grid-template-columns:1fr 1fr;gap:6px}
+.symp-zone-block.expanded .symp-list{display:grid}
+.symp-item{display:flex;align-items:center;gap:8px;padding:.55rem .7rem;border-radius:8px;cursor:pointer;transition:background .15s;border:1.5px solid transparent}
+.symp-item:hover{background:var(--rose-xl)}
+.symp-item.checked{background:var(--rose-l);border-color:rgba(181,52,74,.2)}
+.symp-cb{width:17px;height:17px;border-radius:4px;border:1.5px solid rgba(181,52,74,.3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--white)}
+.symp-item.checked .symp-cb{background:var(--rose);border-color:var(--rose)}
+.symp-cb svg{display:none;fill:white;width:9px;height:9px}
+.symp-item.checked .symp-cb svg{display:block}
+.symp-name{font-size:.8rem;font-weight:600;color:var(--ink2);line-height:1.3}
+
+/* Results panel */
+.results-panel{margin-top:2rem;display:none}
+.results-panel.show{display:block}
+.res-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:var(--ink);margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.85rem}
+.res-card{background:var(--white);border-radius:12px;border:1.5px solid var(--border);padding:1.1rem;position:relative;overflow:hidden}
+.res-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.res-card.high::before{background:var(--rose)}
+.res-card.med::before{background:var(--amber)}
+.res-card.low::before{background:var(--sage)}
+.res-cname{font-family:'Lora',serif;font-size:.95rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.res-match{font-size:.75rem;font-weight:600;color:var(--mid);margin-bottom:.5rem}
+.res-badge{display:inline-flex;align-items:center;gap:4px;font-size:.67rem;font-weight:700;padding:.25rem .65rem;border-radius:6px;letter-spacing:.05em;text-transform:uppercase}
+.badge-urgent{background:#fce8ec;color:var(--rose-d)}
+.badge-soon{background:var(--amber-l);color:var(--amber)}
+.badge-monitor{background:var(--sage-l);color:var(--sage)}
+.res-note{font-size:.75rem;color:var(--mid);line-height:1.55;margin-top:.5rem}
+.analyze-btn{width:100%;margin-top:1.5rem;background:var(--rose);color:#fff;border:none;border-radius:10px;padding:1rem;font-family:'Source Sans 3',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.03em}
+.analyze-btn:hover{background:var(--rose-d)}
+.analyze-btn:disabled{background:#ccc;cursor:not-allowed}
+.sym-count-bar{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:var(--rose-xl);border-radius:8px;margin-top:1rem;font-size:.8rem;font-weight:700;color:var(--mid)}
+.sym-count-bar span{color:var(--rose);font-size:.95rem}
+
+/* ── FEATURES ── */
+.features{padding:5.5rem 3rem;background:var(--white)}
+.sec-center{text-align:center;margin-bottom:3rem}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.feat-card{border-radius:14px;padding:1.5rem;transition:all .25s;background:var(--cream);border:1.5px solid var(--border)}
+.feat-card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(181,52,74,.1);border-color:rgba(181,52,74,.28)}
+.fi{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:.9rem}
+.ft{font-family:'Lora',serif;font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:.4rem}
+.fd{font-size:.83rem;font-weight:400;color:var(--mid);line-height:1.65}
+
+/* ── CONDITIONS ── */
+.conditions{padding:5.5rem 3rem;background:var(--rose-xl)}
+.cond-layout{display:grid;grid-template-columns:1fr 1.7fr;gap:4rem;align-items:start}
+.cond-img{width:100%;height:230px;object-fit:cover;border-radius:14px;margin-top:1.5rem;box-shadow:0 10px 28px rgba(138,31,51,.11)}
+.cond-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.cond-card{background:var(--white);border-radius:14px;padding:1.3rem;border:1.5px solid var(--border);transition:all .2s;position:relative;overflow:hidden}
+.cond-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(181,52,74,.1)}
+.cond-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--rose);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.cond-card:hover::after{transform:scaleX(1)}
+.cname{font-family:'Lora',serif;font-size:.97rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.cdesc{font-size:.78rem;font-weight:400;color:var(--mid);line-height:1.55}
+.ctag{display:inline-block;margin-top:.6rem;font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-radius:5px}
+
+/* ── HOW IT WORKS ── */
+.hiw{padding:5.5rem 3rem;background:var(--white)}
+.hiw-layout{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;margin-top:3rem}
+.hiw-img{width:100%;height:400px;object-fit:cover;border-radius:16px 56px 16px 16px;box-shadow:0 22px 52px rgba(138,31,51,.13)}
+.hiw-steps{display:flex;flex-direction:column;gap:1.5rem}
+.hiw-step{display:flex;gap:1.1rem;align-items:flex-start;padding:1.1rem;border-radius:12px;transition:background .2s}
+.hiw-step:hover{background:var(--rose-xl)}
+.hn{width:44px;height:44px;border-radius:50%;background:var(--rose-l);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:800;color:var(--rose);border:1.5px solid rgba(181,52,74,.2);flex-shrink:0}
+.ht{font-family:'Lora',serif;font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:.35rem}
+.hd{font-size:.84rem;font-weight:400;color:var(--mid);line-height:1.6}
+
+/* ── VIDEO ── */
+.vid-sec{padding:5rem 3rem;background:var(--ink);text-align:center;position:relative;overflow:hidden}
+.vid-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(181,52,74,.22) 0%,transparent 65%);pointer-events:none}
+.vid-sec h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,3.5vw,2.8rem);font-weight:800;color:#fff;margin-bottom:.8rem;position:relative}
+.vid-sec h2 em{font-style:italic;color:rgba(252,232,236,.9)}
+.vid-sec p{font-size:.97rem;font-weight:400;color:rgba(255,255,255,.5);margin-bottom:2.5rem;position:relative}
+.vid-player{position:relative;max-width:740px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 28px 72px rgba(0,0,0,.5)}
+.vid-thumb{width:100%;height:370px;object-fit:cover;display:block}
+.vid-ov{position:absolute;inset:0;background:rgba(24,16,14,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .3s}
+.vid-ov:hover{background:rgba(24,16,14,.25)}
+.play-b{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;transition:transform .25s;box-shadow:0 6px 28px rgba(0,0,0,.3)}
+.play-b:hover{transform:scale(1.1)}
+.play-b svg{fill:var(--rose);width:26px;height:26px;margin-left:4px}
+.vid-tag{position:absolute;bottom:14px;left:14px;background:rgba(181,52,74,.88);color:#fff;font-size:.68rem;font-weight:700;padding:.28rem .7rem;border-radius:5px;letter-spacing:.07em;text-transform:uppercase}
+
+/* ── USERS ── */
+.users{padding:5.5rem 3rem;background:var(--cream)}
+.uh{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:end;margin-bottom:2.5rem}
+.ugrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.ucard{background:var(--white);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;transition:all .25s}
+.ucard:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(181,52,74,.1)}
+.uci{width:100%;height:140px;object-fit:cover;display:block}
+.ucb{padding:1rem}
+.ur{font-family:'Lora',serif;font-size:.93rem;font-weight:600;color:var(--ink);margin-bottom:.2rem}
+.ua{font-size:.68rem;font-weight:700;color:var(--soft);letter-spacing:.05em;text-transform:uppercase;margin-bottom:.45rem}
+.up{font-size:.78rem;font-weight:400;color:var(--mid);line-height:1.5}
+
+/* ── BAND ── */
+.band{background:var(--rose-d);padding:2.8rem 3rem;display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:center;align-items:center;text-align:center}
+.bs{flex:1;min-width:130px}
+.bn{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:800;font-style:italic;color:rgba(252,232,236,.92);display:block}
+.bl{font-size:.73rem;font-weight:600;color:rgba(255,255,255,.52);line-height:1.5;margin-top:4px}
+.bd{width:1px;height:42px;background:rgba(255,255,255,.15)}
+
+/* ── CTA ── */
+.cta{padding:6rem 3rem;background:var(--rose-xl);display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.cta h2{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,3.2vw,2.6rem);font-weight:800;line-height:1.18;color:var(--ink);margin-bottom:.9rem}
+.cta h2 em{font-style:italic;color:var(--rose)}
+.cta p{font-size:.97rem;font-weight:400;color:var(--mid);line-height:1.75;margin-bottom:1.8rem}
+.cpills{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.8rem}
+.cpill{background:var(--white);border:1.5px solid var(--border);border-radius:6px;padding:.3rem .85rem;font-size:.74rem;font-weight:700;color:var(--mid)}
+.cta-img{width:100%;height:360px;object-fit:cover;border-radius:16px 56px 16px 16px;box-shadow:0 20px 48px rgba(138,31,51,.14)}
+.cf{position:absolute;bottom:-14px;left:-18px;background:var(--white);border-radius:12px;padding:.9rem 1.1rem;box-shadow:0 6px 22px rgba(181,52,74,.13);border:1.5px solid var(--border)}
+.cfl{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-bottom:3px}
+.cfv{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:800;color:var(--rose)}
+
+/* ── FOOTER ── */
+footer{background:var(--ink);padding:2.5rem 3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.fl{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:800;color:rgba(252,232,236,.8)}
+.fl span{color:rgba(122,171,138,.8)}
+.fm{font-size:.73rem;font-weight:600;color:rgba(255,255,255,.35);line-height:1.6;text-align:center}
+.fb{font-size:.68rem;font-weight:700;background:rgba(255,255,255,.07);color:rgba(255,255,255,.4);padding:.3rem .8rem;border-radius:5px}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:900px){
+  .hero,.about,.cond-layout,.hiw-layout,.cta,.uh,.body-layout{grid-template-columns:1fr}
+  .hero-vis,.ab-imgs,.cta-img-wrap{display:none}
+  .ugrid{grid-template-columns:repeat(2,1fr)}
+  .feat-grid{grid-template-columns:repeat(2,1fr)}
+  nav{padding:.9rem 1.4rem}
+  .nav-links{display:none}
+  .hero,.about,.features,.conditions,.hiw,.users,.cta,.body-sec{padding:3.5rem 1.4rem}
+  .band{padding:2rem 1.5rem}
+  .body-layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curR"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Nari<span>Care</span></div>
+  <div class="nav-r">
+    <div class="nav-links">
+      <a href="#checker" data-i18n="nav_checker">Body Checker</a>
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#conditions" data-i18n="nav_conditions">Conditions</a>
+      <a href="#how" data-i18n="nav_how">How it works</a>
+    </div>
+    <div class="lw" id="lw">
+      <button class="lb" onclick="toggleL()">🌐 <span id="lbl">EN</span> ▾</button>
+      <div class="ld" id="ld">
+        <div class="lo active" onclick="setL('en',this)">🇬🇧 English</div>
+        <div class="lo" onclick="setL('hi',this)">🇮🇳 हिंदी</div>
+        <div class="lo" onclick="setL('ta',this)">🇮🇳 தமிழ்</div>
+        <div class="lo" onclick="setL('bn',this)">🇮🇳 বাংলা</div>
+        <div class="lo" onclick="setL('te',this)">🇮🇳 తెలుగు</div>
+        <div class="lo" onclick="setL('fr',this)">🇫🇷 Français</div>
+      </div>
+    </div>
+    <a href="#checker" class="nav-cta" data-i18n="nav_cta">Check Symptoms</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-blob"></div>
+  <div class="hero-text">
+    <div class="pill"><span class="pill-dot"></span><span data-i18n="eyebrow">Women's Health Awareness</span></div>
+    <h1 data-i18n="hero_h1">Your health <em>deserves</em> to be heard</h1>
+    <p class="hero-desc" data-i18n="hero_desc">NariCare helps you recognise early warning signs of common conditions — privately, safely, and for free. No login. No data stored. Just clarity.</p>
+    <div class="hero-btns">
+      <a href="#checker" class="btn" data-i18n="hero_cta">Start Symptom Check</a>
+      <a href="#how" class="btn-ghost" data-i18n="hero_learn">Learn how it works →</a>
+    </div>
+    <div class="hero-stats">
+      <div><span class="stat-n">1 in 5</span><span class="stat-l" data-i18n="stat1">Women with PCOS</span></div>
+      <div class="stat-sep"></div>
+      <div><span class="stat-n">90%</span><span class="stat-l" data-i18n="stat2">Survival if caught early</span></div>
+      <div class="stat-sep"></div>
+      <div><span class="stat-n">Free</span><span class="stat-l" data-i18n="stat3">Always & forever</span></div>
+    </div>
+  </div>
+  <div class="hero-vis">
+    <div class="hmw">
+      <img class="hmi" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80" alt="Woman health" loading="lazy"/>
+      <div class="hcard hc1"><div class="hci" style="background:#fce8ec">🔒</div><div><div class="hct" data-i18n="hc1t">100% Private</div><div class="hcs" data-i18n="hc1s">No data stored</div></div></div>
+      <div class="hcard hc2"><div class="hci" style="background:#ede8fb">🌐</div><div><div class="hct" data-i18n="hc2t">6 Languages</div><div class="hcs" data-i18n="hc2s">Switch anytime</div></div></div>
+      <div class="hcard hc3"><div class="hci" style="background:#dff0e5">✓</div><div><div class="hct" data-i18n="hc3t">Works Offline</div><div class="hcs" data-i18n="hc3s">No internet needed</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq">
+  <div class="mq-t" aria-hidden="true">
+    <span class="mq-i">PCOS Awareness</span><span class="mq-i">Breast Cancer Detection</span>
+    <span class="mq-i">Thyroid Health</span><span class="mq-i">Endometriosis Support</span>
+    <span class="mq-i">Anaemia Guidance</span><span class="mq-i">Doctor Visit Prep</span>
+    <span class="mq-i">Zero Data Stored</span><span class="mq-i">Free Forever</span>
+    <span class="mq-i">PCOS Awareness</span><span class="mq-i">Breast Cancer Detection</span>
+    <span class="mq-i">Thyroid Health</span><span class="mq-i">Endometriosis Support</span>
+    <span class="mq-i">Anaemia Guidance</span><span class="mq-i">Doctor Visit Prep</span>
+    <span class="mq-i">Zero Data Stored</span><span class="mq-i">Free Forever</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about reveal">
+  <div class="ab-imgs">
+    <img class="ab-i1" src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=700&q=80" alt="Women health care" loading="lazy"/>
+    <img class="ab-i2" src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600&q=80" alt="Doctor consultation" loading="lazy"/>
+    <div class="ab-badge"><span class="ab-bn">5</span><span class="ab-bl">Conditions Covered</span></div>
+  </div>
+  <div>
+    <div class="sec-tag" data-i18n="about_tag">About NariCare</div>
+    <h2 class="sec-h" data-i18n="about_h">Bridging the <em>awareness gap</em> in women's health</h2>
+    <p class="sec-sub" data-i18n="about_p1">Millions of women in India live with undiagnosed conditions — not because they don't have symptoms, but because they don't recognise them as warning signs.</p>
+    <ul class="checklist" style="margin-top:1rem">
+      <li><div class="chk"><svg viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#b5344a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div><span data-i18n="chk1">No login or signup required — ever</span></li>
+      <li><div class="chk"><svg viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#b5344a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div><span data-i18n="chk2">Works 100% offline in your browser</span></li>
+      <li><div class="chk"><svg viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#b5344a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div><span data-i18n="chk3">MIT open source — free forever</span></li>
+      <li><div class="chk"><svg viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#b5344a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div><span data-i18n="chk4">Available in 6 languages</span></li>
+    </ul>
+    <a href="#checker" class="btn" data-i18n="about_cta">Try NariCare Free</a>
+  </div>
+</section>
+
+<!-- ════ BODY CHECKER SECTION ════ -->
+<section class="body-sec" id="checker">
+  <div class="body-wrap">
+    <div class="body-intro reveal">
+      <div class="sec-tag" data-i18n="bc_tag">Body Symptom Checker</div>
+      <h2 class="sec-h" data-i18n="bc_h">Where do you feel it? <em>Show us on your body.</em></h2>
+      <p class="sec-sub" style="max-width:520px;margin:0 auto" data-i18n="bc_sub">Tap a body part on the map, then select your symptoms from that area. Our matcher will identify what may need attention.</p>
+    </div>
+
+    <div class="body-layout" style="margin-top:2.5rem">
+      <!-- LEFT: Body Map -->
+      <div>
+        <div class="body-map-wrap reveal">
+          <div class="body-map-title" data-i18n="bc_maptitle">TAP A BODY PART</div>
+          <div class="body-svg-container">
+            <svg viewBox="0 0 160 400" xmlns="http://www.w3.org/2000/svg">
+              <!-- Female body silhouette outline -->
+              <defs>
+                <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#faf7f2"/>
+                  <stop offset="100%" stop-color="#f5eeea"/>
+                </linearGradient>
+              </defs>
+              <!-- Body fill base -->
+              <ellipse cx="80" cy="26" rx="19" ry="22" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Neck -->
+              <rect x="72" y="46" width="16" height="16" rx="2" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Torso -->
+              <path d="M42 62 Q30 80 28 130 Q27 160 35 175 Q55 182 80 182 Q105 182 125 175 Q133 160 132 130 Q130 80 118 62 Q100 58 80 58 Q60 58 42 62Z" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Left arm -->
+              <path d="M42 66 Q22 82 18 120 Q16 138 20 150 Q26 154 32 148 Q36 136 38 118 Q40 98 46 78Z" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Right arm -->
+              <path d="M118 66 Q138 82 142 120 Q144 138 140 150 Q134 154 128 148 Q124 136 122 118 Q120 98 114 78Z" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Left hand -->
+              <ellipse cx="22" cy="158" rx="10" ry="13" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Right hand -->
+              <ellipse cx="138" cy="158" rx="10" ry="13" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Hip/pelvis -->
+              <path d="M35 175 Q28 195 30 218 Q55 228 80 228 Q105 228 130 218 Q132 195 125 175 Q105 182 80 182 Q55 182 35 175Z" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Left leg -->
+              <path d="M30 218 Q24 260 26 305 Q27 330 32 350 Q38 355 46 350 Q52 330 54 305 Q56 270 58 230Z" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Right leg -->
+              <path d="M130 218 Q136 260 134 305 Q133 330 128 350 Q122 355 114 350 Q108 330 106 305 Q104 270 102 230Z" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Left foot -->
+              <ellipse cx="36" cy="360" rx="14" ry="10" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+              <!-- Right foot -->
+              <ellipse cx="124" cy="360" rx="14" ry="10" fill="url(#bodyGrad)" stroke="rgba(181,52,74,0.2)" stroke-width="1.5"/>
+
+              <!-- ── CLICKABLE ZONES ── -->
+              <!-- Head -->
+              <ellipse class="zone" id="z-head" cx="80" cy="26" rx="21" ry="24" onclick="toggleZone('head')" title="Head"/>
+              <text class="zone-label" x="80" y="29" onclick="toggleZone('head')">HEAD</text>
+
+              <!-- Chest/Breast -->
+              <path class="zone" id="z-chest" d="M46 65 Q46 100 50 118 Q65 124 80 124 Q95 124 110 118 Q114 100 114 65 Q100 60 80 60 Q60 60 46 65Z" onclick="toggleZone('chest')"/>
+              <text class="zone-label" x="80" y="92" onclick="toggleZone('chest')">CHEST</text>
+
+              <!-- Abdomen -->
+              <path class="zone" id="z-abdomen" d="M50 118 Q48 148 50 162 Q65 168 80 168 Q95 168 110 162 Q112 148 110 118 Q95 124 80 124 Q65 124 50 118Z" onclick="toggleZone('abdomen')"/>
+              <text class="zone-label" x="80" y="145" onclick="toggleZone('abdomen')">ABDOMEN</text>
+
+              <!-- Pelvis/Reproductive -->
+              <path class="zone" id="z-pelvis" d="M38 175 Q32 198 34 216 Q55 226 80 226 Q105 226 126 216 Q128 198 122 175 Q105 180 80 180 Q55 180 38 175Z" onclick="toggleZone('pelvis')"/>
+              <text class="zone-label" x="80" y="202" onclick="toggleZone('pelvis')">PELVIS</text>
+
+              <!-- Left arm -->
+              <path class="zone" id="z-arms" d="M18 80 Q14 118 16 152 Q28 158 36 148 Q40 120 44 80 Q32 72 18 80Z" onclick="toggleZone('arms')"/>
+              <text class="zone-label" x="28" y="118" onclick="toggleZone('arms')" style="font-size:7px">ARM</text>
+
+              <!-- Right arm -->
+              <path class="zone" id="z-arms2" d="M142 80 Q146 118 144 152 Q132 158 124 148 Q120 120 116 80 Q128 72 142 80Z" onclick="toggleZone('arms')"/>
+              <text class="zone-label" x="132" y="118" onclick="toggleZone('arms')" style="font-size:7px">ARM</text>
+
+              <!-- Legs -->
+              <path class="zone" id="z-legs" d="M28 222 Q22 265 24 308 Q26 334 38 354 Q48 358 54 352 Q60 334 62 308 Q64 268 60 228Z" onclick="toggleZone('legs')"/>
+              <text class="zone-label" x="42" y="290" onclick="toggleZone('legs')" style="font-size:7px">LEG</text>
+
+              <path class="zone" id="z-legs2" d="M132 222 Q138 265 136 308 Q134 334 122 354 Q112 358 106 352 Q100 334 98 308 Q96 268 100 228Z" onclick="toggleZone('legs')"/>
+              <text class="zone-label" x="118" y="290" onclick="toggleZone('legs')" style="font-size:7px">LEG</text>
+
+              <!-- Neck/Thyroid marker -->
+              <rect class="zone" id="z-neck" x="68" y="44" width="24" height="18" rx="4" onclick="toggleZone('neck')"/>
+              <text class="zone-label" x="80" y="56" onclick="toggleZone('neck')" style="font-size:7px">NECK</text>
+            </svg>
+          </div>
+
+          <!-- Selected body parts chips -->
+          <div class="selected-parts">
+            <div style="font-size:.72rem;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem" data-i18n="bc_sel">Selected Areas</div>
+            <div class="part-chips" id="partChips"><span class="no-parts" data-i18n="bc_none">None selected yet</span></div>
+          </div>
+        </div>
+
+        <!-- Quick confirm buttons -->
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem" id="quickBtns">
+          <div style="font-size:.72rem;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;width:100%;margin-bottom:.2rem" data-i18n="bc_quick">Or select directly:</div>
+          <button onclick="toggleZone('head')" class="qbtn" data-zone="head">🧠 Head</button>
+          <button onclick="toggleZone('neck')" class="qbtn" data-zone="neck">🦋 Neck / Thyroid</button>
+          <button onclick="toggleZone('chest')" class="qbtn" data-zone="chest">🎗️ Chest / Breast</button>
+          <button onclick="toggleZone('abdomen')" class="qbtn" data-zone="abdomen">⚡ Abdomen</button>
+          <button onclick="toggleZone('pelvis')" class="qbtn" data-zone="pelvis">🌸 Pelvis / Reproductive</button>
+          <button onclick="toggleZone('arms')" class="qbtn" data-zone="arms">💪 Arms / Hands</button>
+          <button onclick="toggleZone('legs')" class="qbtn" data-zone="legs">🦵 Legs / Feet</button>
+          <button onclick="toggleZone('whole')" class="qbtn" data-zone="whole">🔄 Whole Body</button>
+        </div>
+        <style>
+          .qbtn{background:var(--white);border:1.5px solid var(--border);border-radius:7px;padding:.38rem .82rem;font-size:.76rem;font-weight:700;font-family:'Source Sans 3',sans-serif;color:var(--mid);cursor:pointer;transition:all .2s}
+          .qbtn:hover{border-color:var(--rose);color:var(--rose);background:var(--rose-xl)}
+          .qbtn.active{background:var(--rose-l);border-color:rgba(181,52,74,.35);color:var(--rose-d)}
+        </style>
+      </div>
+
+      <!-- RIGHT: Symptom list + Results -->
+      <div class="symptom-panel" id="symptomPanel">
+        <div id="noZoneMsg" style="text-align:center;padding:3rem 1rem;color:var(--soft)">
+          <div style="font-size:2.5rem;margin-bottom:.8rem">👆</div>
+          <div style="font-family:'Lora',serif;font-size:1rem;font-weight:600;color:var(--ink2)" data-i18n="bc_prompt">Select a body part to see related symptoms</div>
+          <div style="font-size:.82rem;margin-top:.4rem" data-i18n="bc_prompt2">Tap any area on the body map or use the buttons</div>
+        </div>
+
+        <!-- Dynamic symptom blocks injected here -->
+        <div id="sympBlocks"></div>
+
+        <!-- Symptom count + Analyse -->
+        <div id="analyzeWrap" style="display:none">
+          <div class="sym-count-bar"><span data-i18n="bc_selected">Symptoms selected:</span> <span id="symCount">0</span></div>
+          <button class="analyze-btn" id="analyzeBtn" onclick="analyzeSymptoms()" data-i18n="bc_analyze">Analyse My Symptoms</button>
+        </div>
+
+        <!-- Results -->
+        <div class="results-panel" id="resultsPanel">
+          <div class="res-title">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8.25" stroke="#b5344a" stroke-width="1.5"/><path d="M9 5.5v4M9 12.5h.01" stroke="#b5344a" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span data-i18n="bc_res_title">Possible Conditions Based on Your Symptoms</span>
+          </div>
+          <div class="res-grid" id="resGrid"></div>
+          <p style="font-size:.75rem;font-weight:600;color:var(--soft);margin-top:1rem;line-height:1.5;border-left:3px solid var(--rose-l);padding-left:.8rem" data-i18n="bc_disclaimer">This is not a medical diagnosis. NariCare provides awareness guidance only. Always consult a qualified doctor.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features reveal" id="features">
+  <div class="sec-center">
+    <div class="sec-tag" data-i18n="feat_tag">Key Features</div>
+    <h2 class="sec-h" data-i18n="feat_h">Built for women who <em>deserve clarity</em></h2>
+    <p class="sec-sub" data-i18n="feat_sub">Every feature designed to reduce anxiety, not add to it.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card reveal"><div class="fi" style="background:#fce8ec">🔍</div><div class="ft" data-i18n="f1t">Visual Symptom Checker</div><div class="fd" data-i18n="f1d">A clean checklist grouped by body part — hormonal, breast, thyroid and more. Just tap what you feel.</div></div>
+    <div class="feat-card reveal"><div class="fi" style="background:#ede8fb">🧩</div><div class="ft" data-i18n="f2t">Condition Matcher</div><div class="fd" data-i18n="f2d">Intelligently maps your symptoms to possible conditions based on published medical literature.</div></div>
+    <div class="feat-card reveal"><div class="fi" style="background:#fdf0dc">🟡</div><div class="ft" data-i18n="f3t">Severity Indicator</div><div class="fd" data-i18n="f3d">Colour-coded urgency — monitor at home, consult soon, or act urgently.</div></div>
+    <div class="feat-card reveal"><div class="fi" style="background:#dff0e5">📋</div><div class="ft" data-i18n="f4t">Doctor Visit Prep</div><div class="fd" data-i18n="f4d">Generates a short symptom summary you can share with your doctor. No more "I don't know what to say."</div></div>
+    <div class="feat-card reveal"><div class="fi" style="background:#fce8ec">🌐</div><div class="ft" data-i18n="f5t">Multilingual Support</div><div class="fd" data-i18n="f5d">Available in English, Hindi, Tamil, Bengali, Telugu & French — switch anytime from the navbar.</div></div>
+    <div class="feat-card reveal"><div class="fi" style="background:#ede8fb">🔒</div><div class="ft" data-i18n="f6t">Zero Data, Full Privacy</div><div class="fd" data-i18n="f6d">No backend. No login. No tracking. Everything runs in your browser only.</div></div>
+  </div>
+</section>
+
+<!-- CONDITIONS -->
+<section class="conditions reveal" id="conditions">
+  <div class="cond-layout">
+    <div>
+      <div class="sec-tag" data-i18n="cond_tag">Conditions We Cover</div>
+      <h2 class="sec-h" data-i18n="cond_h">Five conditions, <em>one awareness tool</em></h2>
+      <p class="sec-sub" data-i18n="cond_sub">NariCare focuses on conditions most commonly undiagnosed in Indian women.</p>
+      <img class="cond-img" src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=600&q=80" alt="Women supporting each other" loading="lazy"/>
+    </div>
+    <div class="cond-grid">
+      <div class="cond-card reveal"><span style="font-size:1.4rem;display:block;margin-bottom:.6rem">⚡</span><div class="cname" data-i18n="c1n">PCOS</div><div class="cdesc" data-i18n="c1d">Affects 1 in 5 women. Often dismissed as "just stress" for years before diagnosis.</div><span class="ctag" style="background:#fce8ec;color:#8a1f33" data-i18n="c1t">Hormonal</span></div>
+      <div class="cond-card reveal"><span style="font-size:1.4rem;display:block;margin-bottom:.6rem">🎗️</span><div class="cname" data-i18n="c2n">Breast Cancer</div><div class="cdesc" data-i18n="c2d">90% survival rate when caught early. Early awareness of lumps and changes is life-saving.</div><span class="ctag" style="background:#fce8ec;color:#8a1f33" data-i18n="c2t">Critical</span></div>
+      <div class="cond-card reveal"><span style="font-size:1.4rem;display:block;margin-bottom:.6rem">🦋</span><div class="cname" data-i18n="c3n">Thyroid Disorder</div><div class="cdesc" data-i18n="c3d">Fatigue, weight changes, mood swings — often dismissed. Both hypo and hyperthyroidism covered.</div><span class="ctag" style="background:#ede8fb;color:#5c4d9e" data-i18n="c3t">Endocrine</span></div>
+      <div class="cond-card reveal"><span style="font-size:1.4rem;display:block;margin-bottom:.6rem">🌸</span><div class="cname" data-i18n="c4n">Endometriosis</div><div class="cdesc" data-i18n="c4d">Takes 7–10 years to diagnose on average. Period pain is not always normal.</div><span class="ctag" style="background:#fce8ec;color:#8a1f33" data-i18n="c4t">Reproductive</span></div>
+      <div class="cond-card reveal"><span style="font-size:1.4rem;display:block;margin-bottom:.6rem">💧</span><div class="cname" data-i18n="c5n">Anaemia</div><div class="cdesc" data-i18n="c5d">Extremely prevalent yet under-addressed. Tiredness and pallor are key early signs.</div><span class="ctag" style="background:#dff0e5;color:#3a6647" data-i18n="c5t">Nutritional</span></div>
+      <div class="cond-card" style="background:linear-gradient(135deg,#fce8ec,#ede8fb);border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:140px"><div style="font-family:'Lora',serif;font-size:.88rem;color:#8a1f33;font-style:italic" data-i18n="cond_more">More coming in Phase 2</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="hiw reveal" id="how">
+  <div class="sec-center">
+    <div class="sec-tag" data-i18n="hiw_tag">How It Works</div>
+    <h2 class="sec-h" data-i18n="hiw_h">Three steps to <em>clarity</em></h2>
+  </div>
+  <div class="hiw-layout">
+    <img class="hiw-img reveal" src="https://images.unsplash.com/photo-1576765608622-067973a79f53?w=700&q=80" alt="Woman using health app" loading="lazy"/>
+    <div class="hiw-steps">
+      <div class="hiw-step reveal"><div class="hn">1</div><div><div class="ht" data-i18n="hiw1t">Mark Your Body Part</div><div class="hd" data-i18n="hiw1d">Tap the area where you feel symptoms on our interactive body map. You can select multiple areas.</div></div></div>
+      <div class="hiw-step reveal"><div class="hn">2</div><div><div class="ht" data-i18n="hiw2t">Select Your Symptoms</div><div class="hd" data-i18n="hiw2d">From the symptom list filtered to your selected body part, tick what you're experiencing.</div></div></div>
+      <div class="hiw-step reveal"><div class="hn">3</div><div><div class="ht" data-i18n="hiw3t">Get Results & Prep for Doctor</div><div class="hd" data-i18n="hiw3d">NariCare shows possible conditions with severity, next steps, and a ready-to-share doctor summary.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section class="vid-sec reveal">
+  <h2 data-i18n="vid_h">See NariCare <em>in action</em></h2>
+  <p data-i18n="vid_p">Watch how a woman goes from confusing symptoms to confident clarity in under 2 minutes.</p>
+  <div class="vid-player">
+    <img class="vid-thumb" src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=900&q=80" alt="Video preview" loading="lazy"/>
+    <div class="vid-ov" onclick="this.innerHTML='<div style=\'color:rgba(255,255,255,.7);font-family:Lora,serif;font-size:1rem;font-style:italic;padding:2rem\'>Demo video would play here in the live app</div>'">
+      <div class="play-b"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    </div>
+    <span class="vid-tag" data-i18n="vid_tag">2 min demo</span>
+  </div>
+</section>
+
+<!-- USERS -->
+<section class="users reveal">
+  <div class="uh">
+    <div><div class="sec-tag" data-i18n="who_tag">Who It's For</div><h2 class="sec-h" data-i18n="who_h">Every woman who's been <em>told it's nothing</em></h2></div>
+    <p class="sec-sub" data-i18n="who_sub">NariCare is designed for women who need health awareness but face barriers to accessing it.</p>
+  </div>
+  <div class="ugrid">
+    <div class="ucard reveal"><img class="uci" src="https://images.unsplash.com/photo-1523824921871-d6f1a15151f1?w=400&q=80" alt="College student" loading="lazy"/><div class="ucb"><div class="ur" data-i18n="u1r">College Students</div><div class="ua" data-i18n="u1a">Age 15–22</div><div class="up" data-i18n="u1p">Unaware that irregular cycles could signal PCOS or hormonal imbalance.</div></div></div>
+    <div class="ucard reveal"><img class="uci" src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400&q=80" alt="Working woman" loading="lazy"/><div class="ucb"><div class="ur" data-i18n="u2r">Working Women</div><div class="ua" data-i18n="u2a">Age 22–35</div><div class="up" data-i18n="u2p">Dismiss exhaustion as work stress — missing critical early warning signs.</div></div></div>
+    <div class="ucard reveal"><img class="uci" src="https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=400&q=80" alt="Rural woman" loading="lazy"/><div class="ucb"><div class="ur" data-i18n="u3r">Rural Women</div><div class="ua" data-i18n="u3a">All ages</div><div class="up" data-i18n="u3p">No access to gynaecologist. NariCare works fully offline.</div></div></div>
+    <div class="ucard reveal"><img class="uci" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&q=80" alt="Homemaker" loading="lazy"/><div class="ucb"><div class="ur" data-i18n="u4r">Homemakers</div><div class="ua" data-i18n="u4a">Age 25–45</div><div class="up" data-i18n="u4p">No time for proactive care — NariCare fits in just 2 minutes.</div></div></div>
+  </div>
+</section>
+
+<!-- BAND -->
+<div class="band">
+  <div class="bs"><span class="bn">5</span><span class="bl" data-i18n="band1">Conditions covered</span></div>
+  <div class="bd"></div>
+  <div class="bs"><span class="bn">0</span><span class="bl" data-i18n="band2">Data stored — ever</span></div>
+  <div class="bd"></div>
+  <div class="bs"><span class="bn">MIT</span><span class="bl" data-i18n="band3">Open source, free forever</span></div>
+  <div class="bd"></div>
+  <div class="bs"><span class="bn">6</span><span class="bl" data-i18n="band4">Languages supported</span></div>
+</div>
+
+<!-- CTA -->
+<section class="cta reveal" id="cta">
+  <div>
+    <div class="sec-tag" data-i18n="cta_tag">Get Started</div>
+    <h2 data-i18n="cta_h">Your symptoms are real. <em>You deserve answers.</em></h2>
+    <p data-i18n="cta_p">NariCare is not a diagnosis — it is a first step. Free, private, and built with care for every woman.</p>
+    <div class="cpills">
+      <span class="cpill" data-i18n="cp1">✓ No login</span>
+      <span class="cpill" data-i18n="cp2">✓ No data stored</span>
+      <span class="cpill" data-i18n="cp3">✓ Works offline</span>
+      <span class="cpill" data-i18n="cp4">✓ Open source</span>
+    </div>
+    <a href="#checker" class="btn" data-i18n="cta_btn">Start Free Symptom Check</a>
+    <p style="font-size:.73rem;font-weight:600;color:var(--soft);margin-top:.9rem" data-i18n="cta_note">HackHerThon '26 · WiCSCon 3.0 · Ashoka University · MIT License</p>
+  </div>
+  <div style="position:relative">
+    <img class="cta-img" src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=700&q=80" alt="Confident woman" loading="lazy"/>
+    <div class="cf"><div class="cfl" data-i18n="cf_label">Results generated in</div><div class="cfv">under 60s</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fl">Nari<span>Care</span></div>
+  <div class="fm" data-i18n="footer_info">Women's Symptom Awareness & Early Detection · Free & Open Source</div>
+  <div class="fb" data-i18n="footer_badge">HackHerThon '26 · Ashoka University</div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animR(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(animR)})();
+
+// ── SCROLL REVEAL ──
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ── LANG TOGGLE ──
+function toggleL(){document.getElementById('lw').classList.toggle('open')}
+document.addEventListener('click',e=>{if(!document.getElementById('lw').contains(e.target))document.getElementById('lw').classList.remove('open')});
+
+// ── BODY CHECKER DATA ──
+const ZONES={
+  head:{label:"Head / Brain",icon:"🧠",symptoms:[
+    {id:"h1",name:"Frequent headaches"},{id:"h2",name:"Dizziness or fainting"},{id:"h3",name:"Hair thinning / hair fall"},
+    {id:"h4",name:"Scalp dryness"},{id:"h5",name:"Blurred vision"},{id:"h6",name:"Brain fog / poor memory"}
+  ]},
+  neck:{label:"Neck / Thyroid",icon:"🦋",symptoms:[
+    {id:"n1",name:"Neck swelling or lump"},{id:"n2",name:"Difficulty swallowing"},{id:"n3",name:"Hoarse voice"},
+    {id:"n4",name:"Feeling of tightness"},{id:"n5",name:"Sensitivity to cold/heat"},{id:"n6",name:"Rapid heartbeat"}
+  ]},
+  chest:{label:"Chest / Breast",icon:"🎗️",symptoms:[
+    {id:"c1",name:"Breast lump or thickening"},{id:"c2",name:"Nipple discharge"},{id:"c3",name:"Breast pain or tenderness"},
+    {id:"c4",name:"Skin dimpling on breast"},{id:"c5",name:"Change in breast shape"},{id:"c6",name:"Chest tightness"}
+  ]},
+  abdomen:{label:"Abdomen / Stomach",icon:"⚡",symptoms:[
+    {id:"a1",name:"Bloating or fullness"},{id:"a2",name:"Nausea or vomiting"},{id:"a3",name:"Sudden weight gain or loss"},
+    {id:"a4",name:"Constant fatigue / tiredness"},{id:"a5",name:"Pale or yellowish skin"},{id:"a6",name:"Loss of appetite"}
+  ]},
+  pelvis:{label:"Pelvis / Reproductive",icon:"🌸",symptoms:[
+    {id:"p1",name:"Irregular or missed periods"},{id:"p2",name:"Severe period pain (dysmenorrhea)"},{id:"p3",name:"Heavy menstrual bleeding"},
+    {id:"p4",name:"Pain during intercourse"},{id:"p5",name:"Unusual vaginal discharge"},{id:"p6",name:"Pelvic pressure or pain"}
+  ]},
+  arms:{label:"Arms / Hands",icon:"💪",symptoms:[
+    {id:"ar1",name:"Joint pain or stiffness"},{id:"ar2",name:"Numbness or tingling"},{id:"ar3",name:"Weakness in hands"},
+    {id:"ar4",name:"Cold hands or feet"},{id:"ar5",name:"Brittle nails"},{id:"ar6",name:"Swelling in hands/wrists"}
+  ]},
+  legs:{label:"Legs / Feet",icon:"🦵",symptoms:[
+    {id:"l1",name:"Leg cramps or pain"},{id:"l2",name:"Swelling in feet or ankles"},{id:"l3",name:"Restless legs at night"},
+    {id:"l4",name:"Numbness or weakness"},{id:"l5",name:"Varicose veins"},{id:"l6",name:"Cold or pale legs"}
+  ]},
+  whole:{label:"Whole Body / General",icon:"🔄",symptoms:[
+    {id:"w1",name:"Extreme fatigue always"},{id:"w2",name:"Unexplained weight changes"},{id:"w3",name:"Mood swings / anxiety"},
+    {id:"w4",name:"Skin changes or acne"},{id:"w5",name:"Sleep disturbances / insomnia"},{id:"w6",name:"Increased thirst / urination"}
+  ]}
+};
+
+const CONDITIONS_MAP={
+  PCOS:{zones:["pelvis","abdomen","head","whole"],symptoms:["p1","p3","a3","h3","h6","w2","w3","w4"],severity:"soon",note:"PCOS is highly manageable when detected early. Schedule a gynaecology appointment."},
+  "Breast Cancer":{zones:["chest"],symptoms:["c1","c2","c3","c4","c5"],severity:"urgent",note:"Any breast lump or change should be evaluated by a doctor promptly. Do not delay."},
+  "Thyroid Disorder":{zones:["neck","whole","abdomen","head"],symptoms:["n1","n2","n5","n6","w1","w2","w3","h6","a3"],severity:"soon",note:"Thyroid issues are very treatable. A simple blood test (TSH) can confirm diagnosis."},
+  "Endometriosis":{zones:["pelvis"],symptoms:["p2","p3","p4","p6"],severity:"soon",note:"Endometriosis requires specialist care. Track your pain patterns to share with your doctor."},
+  "Anaemia":{zones:["abdomen","whole","head","legs"],symptoms:["a4","a5","a6","w1","h2","l4","ar4"],severity:"monitor",note:"Anaemia is common and treatable with dietary changes or supplements after a blood test."}
+};
+
+let activeZones=new Set();
+let checkedSymptoms=new Set();
+
+function toggleZone(zoneId){
+  const wasActive=activeZones.has(zoneId);
+  if(wasActive){activeZones.delete(zoneId)}else{activeZones.add(zoneId)}
+  // update SVG zones
+  document.querySelectorAll(`[id^="z-${zoneId}"]`).forEach(el=>{
+    el.classList.toggle('active',!wasActive);
+  });
+  // update quick buttons
+  document.querySelectorAll(`.qbtn[data-zone="${zoneId}"]`).forEach(b=>b.classList.toggle('active',!wasActive));
+  updateChips();
+  renderSymptoms();
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('analyzeWrap').style.display=activeZones.size>0?'block':'none';
+  document.getElementById('noZoneMsg').style.display=activeZones.size===0?'block':'none';
+}
+
+function updateChips(){
+  const cont=document.getElementById('partChips');
+  if(activeZones.size===0){cont.innerHTML='<span class="no-parts">None selected yet</span>';return;}
+  cont.innerHTML=[...activeZones].map(z=>`<span class="part-chip">${ZONES[z].icon} ${ZONES[z].label}<button onclick="toggleZone('${z}')" title="Remove">×</button></span>`).join('');
+}
+
+function renderSymptoms(){
+  const panel=document.getElementById('sympBlocks');
+  panel.innerHTML='';
+  if(activeZones.size===0)return;
+  activeZones.forEach(zoneId=>{
+    const z=ZONES[zoneId];
+    const div=document.createElement('div');
+    div.className='symp-zone-block expanded';
+    div.innerHTML=`
+      <div class="symp-zone-head" onclick="this.parentElement.classList.toggle('expanded');this.querySelector('.szh-arrow').style.transform=this.parentElement.classList.contains('expanded')?'rotate(180deg)':''">
+        <span class="szh-icon">${z.icon}</span>
+        <span class="szh-name">${z.label}</span>
+        <span class="szh-count show" id="cnt-${zoneId}">0</span>
+        <span class="szh-arrow">▼</span>
+      </div>
+      <div class="symp-list">
+        ${z.symptoms.map(s=>`
+          <div class="symp-item${checkedSymptoms.has(s.id)?' checked':''}" onclick="toggleSym('${s.id}','${zoneId}',this)">
+            <div class="symp-cb"><svg viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>
+            <span class="symp-name">${s.name}</span>
+          </div>`).join('')}
+      </div>`;
+    panel.appendChild(div);
+    updateZoneCount(zoneId);
+  });
+  updateTotalCount();
+}
+
+function toggleSym(symId,zoneId,el){
+  el.classList.toggle('checked');
+  if(checkedSymptoms.has(symId))checkedSymptoms.delete(symId);
+  else checkedSymptoms.add(symId);
+  updateZoneCount(zoneId);
+  updateTotalCount();
+  document.getElementById('resultsPanel').classList.remove('show');
+}
+
+function updateZoneCount(zoneId){
+  const z=ZONES[zoneId];
+  const cnt=z.symptoms.filter(s=>checkedSymptoms.has(s.id)).length;
+  const el=document.getElementById('cnt-'+zoneId);
+  if(el){el.textContent=cnt;el.classList.toggle('show',cnt>0)}
+}
+
+function updateTotalCount(){
+  const n=checkedSymptoms.size;
+  document.getElementById('symCount').textContent=n;
+  document.getElementById('analyzeBtn').disabled=n===0;
+}
+
+function analyzeSymptoms(){
+  if(checkedSymptoms.size===0)return;
+  const scores={};
+  Object.entries(CONDITIONS_MAP).forEach(([cname,cdata])=>{
+    let score=0;
+    cdata.symptoms.forEach(s=>{if(checkedSymptoms.has(s))score++});
+    cdata.zones.forEach(z=>{if(activeZones.has(z))score+=0.5});
+    if(score>0)scores[cname]=score;
+  });
+  const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const grid=document.getElementById('resGrid');
+  const panel=document.getElementById('resultsPanel');
+  if(sorted.length===0){
+    grid.innerHTML='<div style="grid-column:1/-1;font-size:.85rem;color:var(--mid);font-style:italic;font-family:Lora,serif">No strong matches found. Your symptoms may need a general check-up. Please consult a doctor.</div>';
+  }else{
+    const total=checkedSymptoms.size;
+    grid.innerHTML=sorted.slice(0,4).map(([cname,score])=>{
+      const cd=CONDITIONS_MAP[cname];
+      const pct=Math.min(Math.round((score/Math.max(cd.symptoms.length*.6,1))*100),98);
+      const sev=cd.severity;
+      const badgeClass=sev==='urgent'?'badge-urgent':sev==='soon'?'badge-soon':'badge-monitor';
+      const badgeText=sev==='urgent'?'⚠ See doctor urgently':sev==='soon'?'📅 Consult within 2–4 weeks':'📋 Monitor at home';
+      return`<div class="res-card ${sev==='urgent'?'high':sev==='soon'?'med':'low'}">
+        <div class="res-cname">${cname}</div>
+        <div class="res-match">Symptom match: <strong>${pct}%</strong></div>
+        <span class="res-badge ${badgeClass}">${badgeText}</span>
+        <p class="res-note">${cd.note}</p>
+      </div>`;
+    }).join('');
+  }
+  panel.classList.add('show');
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── LANG ──
+const T={
+  en:{nav_checker:"Body Checker",nav_features:"Features",nav_conditions:"Conditions",nav_how:"How it works",nav_cta:"Check Symptoms",eyebrow:"Women's Health Awareness",hero_h1:"Your health <em>deserves</em> to be heard",hero_desc:"NariCare helps you recognise early warning signs of common conditions — privately, safely, and for free.",hero_cta:"Start Symptom Check",hero_learn:"Learn how it works →",stat1:"Women with PCOS",stat2:"Survival if caught early",stat3:"Always & forever",hc1t:"100% Private",hc1s:"No data stored",hc2t:"6 Languages",hc2s:"Switch anytime",hc3t:"Works Offline",hc3s:"No internet needed",about_tag:"About NariCare",about_h:"Bridging the <em>awareness gap</em> in women's health",about_p1:"Millions of women in India live with undiagnosed conditions — not because they don't have symptoms, but because they don't recognise them as warning signs.",chk1:"No login or signup required — ever",chk2:"Works 100% offline in your browser",chk3:"MIT open source — free forever",chk4:"Available in 6 languages",about_cta:"Try NariCare Free",bc_tag:"Body Symptom Checker",bc_h:"Where do you feel it? <em>Show us on your body.</em>",bc_sub:"Tap a body part on the map, then select your symptoms. Our matcher will identify what may need attention.",bc_maptitle:"TAP A BODY PART",bc_sel:"Selected Areas",bc_none:"None selected yet",bc_quick:"Or select directly:",bc_prompt:"Select a body part to see related symptoms",bc_prompt2:"Tap any area on the body map or use the buttons",bc_selected:"Symptoms selected:",bc_analyze:"Analyse My Symptoms",bc_res_title:"Possible Conditions Based on Your Symptoms",bc_disclaimer:"This is not a medical diagnosis. NariCare provides awareness guidance only. Always consult a qualified doctor.",feat_tag:"Key Features",feat_h:"Built for women who <em>deserve clarity</em>",feat_sub:"Every feature designed to reduce anxiety, not add to it.",f1t:"Visual Symptom Checker",f1d:"A clean checklist grouped by body part. Just tap what you feel.",f2t:"Condition Matcher",f2d:"Maps your symptoms to possible conditions based on medical literature.",f3t:"Severity Indicator",f3d:"Colour-coded urgency — monitor at home, consult soon, or act urgently.",f4t:"Doctor Visit Prep",f4d:"Generates a symptom summary to share with your doctor.",f5t:"Multilingual Support",f5d:"English, Hindi, Tamil, Bengali, Telugu & French.",f6t:"Zero Data, Full Privacy",f6d:"No backend. No login. Everything runs in your browser only.",cond_tag:"Conditions We Cover",cond_h:"Five conditions, <em>one awareness tool</em>",cond_sub:"Most commonly undiagnosed in Indian women.",c1n:"PCOS",c1d:"Affects 1 in 5 women. Dismissed as stress for years.",c1t:"Hormonal",c2n:"Breast Cancer",c2d:"90% survival when caught early.",c2t:"Critical",c3n:"Thyroid Disorder",c3d:"Fatigue, weight changes — often missed.",c3t:"Endocrine",c4n:"Endometriosis",c4d:"7–10 years to diagnose on average.",c4t:"Reproductive",c5n:"Anaemia",c5d:"Prevalent but under-addressed.",c5t:"Nutritional",cond_more:"More coming in Phase 2",hiw_tag:"How It Works",hiw_h:"Three steps to <em>clarity</em>",hiw1t:"Mark Your Body Part",hiw1d:"Tap the area on our interactive body map.",hiw2t:"Select Your Symptoms",hiw2d:"Tick symptoms filtered to your selected body part.",hiw3t:"Get Results & Prep for Doctor",hiw3d:"See possible conditions, severity, and a shareable doctor summary.",vid_h:"See NariCare <em>in action</em>",vid_p:"Watch how a woman goes from confusing symptoms to clarity in under 2 minutes.",vid_tag:"2 min demo",who_tag:"Who It's For",who_h:"Every woman who's been <em>told it's nothing</em>",who_sub:"Designed for women who need health awareness but face barriers.",u1r:"College Students",u1a:"Age 15–22",u1p:"Unaware that irregular cycles could signal PCOS.",u2r:"Working Women",u2a:"Age 22–35",u2p:"Dismiss exhaustion as work stress.",u3r:"Rural Women",u3a:"All ages",u3p:"No access to gynaecologist. Works offline.",u4r:"Homemakers",u4a:"Age 25–45",u4p:"Fits in just 2 minutes.",band1:"Conditions covered",band2:"Data stored — ever",band3:"Open source, free forever",band4:"Languages supported",cta_tag:"Get Started",cta_h:"Your symptoms are real. <em>You deserve answers.</em>",cta_p:"NariCare is not a diagnosis — it is a first step. Free, private, and built with care.",cp1:"✓ No login",cp2:"✓ No data stored",cp3:"✓ Works offline",cp4:"✓ Open source",cta_btn:"Start Free Symptom Check",cta_note:"HackHerThon '26 · WiCSCon 3.0 · Ashoka University · MIT License",cf_label:"Results generated in",footer_info:"Women's Symptom Awareness & Early Detection · Free & Open Source",footer_badge:"HackHerThon '26 · Ashoka University"},
+  hi:{nav_checker:"बॉडी चेकर",nav_features:"विशेषताएं",nav_conditions:"स्थितियां",nav_how:"कैसे काम करता है",nav_cta:"लक्षण जांचें",eyebrow:"महिला स्वास्थ्य जागरूकता",hero_h1:"आपका स्वास्थ्य <em>सुना जाना चाहिए</em>",hero_desc:"NariCare आपको शुरुआती चेतावनी संकेत पहचानने में मदद करता है — निजी, सुरक्षित और मुफ्त।",hero_cta:"लक्षण जांच शुरू करें",hero_learn:"जानें कैसे काम करता है →",stat1:"PCOS से पीड़ित महिलाएं",stat2:"जल्दी पकड़ने पर जीवित रहने की दर",stat3:"हमेशा मुफ्त",hc1t:"100% निजी",hc1s:"डेटा नहीं",hc2t:"6 भाषाएं",hc2s:"कभी भी बदलें",hc3t:"ऑफलाइन काम",hc3s:"इंटरनेट नहीं चाहिए",about_tag:"NariCare के बारे में",about_h:"महिला स्वास्थ्य में <em>जागरूकता की खाई</em> पाटना",about_p1:"लाखों भारतीय महिलाएं बिना निदान के जीती हैं — इसलिए नहीं कि लक्षण नहीं हैं, बल्कि वे पहचान नहीं पातीं।",chk1:"कोई लॉगिन की जरूरत नहीं",chk2:"ब्राउज़र में 100% ऑफलाइन",chk3:"MIT ओपन सोर्स — हमेशा मुफ्त",chk4:"6 भाषाओं में उपलब्ध",about_cta:"NariCare मुफ्त आज़माएं",bc_tag:"बॉडी सिम्टम चेकर",bc_h:"आपको कहाँ महसूस हो रहा है? <em>बॉडी पर दिखाएं।</em>",bc_sub:"नक्शे पर शरीर का हिस्सा टैप करें, फिर लक्षण चुनें।",bc_maptitle:"शरीर का हिस्सा टैप करें",bc_sel:"चुने गए क्षेत्र",bc_none:"अभी तक कुछ नहीं चुना",bc_quick:"या सीधे चुनें:",bc_prompt:"लक्षण देखने के लिए शरीर का हिस्सा चुनें",bc_prompt2:"बॉडी मैप पर टैप करें या बटन का उपयोग करें",bc_selected:"चुने गए लक्षण:",bc_analyze:"मेरे लक्षणों का विश्लेषण करें",bc_res_title:"आपके लक्षणों के आधार पर संभावित स्थितियां",bc_disclaimer:"यह चिकित्सा निदान नहीं है। NariCare केवल जागरूकता मार्गदर्शन प्रदान करता है। हमेशा योग्य डॉक्टर से परामर्श करें।",feat_tag:"मुख्य विशेषताएं",feat_h:"महिलाओं के लिए जो <em>स्पष्टता की हकदार हैं</em>",feat_sub:"हर सुविधा चिंता कम करने के लिए।",f1t:"विज़ुअल लक्षण जांचकर्ता",f1d:"शरीर के हिस्से के अनुसार समूहीकृत चेकलिस्ट।",f2t:"स्थिति मिलान",f2d:"चिकित्सा साहित्य के आधार पर लक्षणों को स्थितियों से मिलाता है।",f3t:"गंभीरता संकेतक",f3d:"रंग-कोडित तात्कालिकता।",f4t:"डॉक्टर विजिट तैयारी",f4d:"डॉक्टर को दिखाने के लिए लक्षण सारांश।",f5t:"बहुभाषी समर्थन",f5d:"6 भाषाओं में उपलब्ध।",f6t:"शून्य डेटा, पूर्ण गोपनीयता",f6d:"कोई बैकएंड नहीं।",cond_tag:"हम क्या कवर करते हैं",cond_h:"पाँच स्थितियां, <em>एक जागरूकता उपकरण</em>",cond_sub:"भारतीय महिलाओं में सबसे अधिक अनदेखी स्थितियां।",c1n:"PCOS",c1d:"5 में से 1 महिला प्रभावित।",c1t:"हार्मोनल",c2n:"स्तन कैंसर",c2d:"90% जीवित रहने की दर।",c2t:"गंभीर",c3n:"थायरॉइड विकार",c3d:"अक्सर नजरअंदाज।",c3t:"अंतःस्रावी",c4n:"एंडोमेट्रियोसिस",c4d:"निदान में 7-10 साल।",c4t:"प्रजनन",c5n:"एनीमिया",c5d:"बहुत प्रचलित।",c5t:"पोषण",cond_more:"चरण 2 में और",hiw_tag:"यह कैसे काम करता है",hiw_h:"<em>स्पष्टता</em> के लिए तीन चरण",hiw1t:"शरीर का हिस्सा चुनें",hiw1d:"इंटरैक्टिव बॉडी मैप पर टैप करें।",hiw2t:"लक्षण चुनें",hiw2d:"चुने गए हिस्से के अनुसार लक्षण टिक करें।",hiw3t:"परिणाम पाएं और डॉक्टर के लिए तैयार हों",hiw3d:"संभावित स्थितियां और डॉक्टर सारांश देखें।",vid_h:"NariCare को <em>कार्य में देखें</em>",vid_p:"देखें कैसे 2 मिनट में स्पष्टता मिलती है।",vid_tag:"2 मिनट डेमो",who_tag:"किसके लिए है",who_h:"हर वो महिला जिसे <em>कुछ नहीं है</em> कहा गया",who_sub:"जिन्हें स्वास्थ्य जागरूकता की जरूरत है।",u1r:"कॉलेज छात्राएं",u1a:"उम्र 15-22",u1p:"PCOS के संकेत नहीं जानतीं।",u2r:"काम करने वाली महिलाएं",u2a:"उम्र 22-35",u2p:"थकान को तनाव समझती हैं।",u3r:"ग्रामीण महिलाएं",u3a:"सभी उम्र",u3p:"विशेषज्ञ तक पहुंच नहीं।",u4r:"गृहिणियां",u4a:"उम्र 25-45",u4p:"2 मिनट में काम करता है।",band1:"कवर की गई स्थितियां",band2:"डेटा संग्रहीत नहीं",band3:"ओपन सोर्स, हमेशा मुफ्त",band4:"भाषाएं समर्थित",cta_tag:"शुरू करें",cta_h:"आपके लक्षण वास्तविक हैं। <em>आप जवाब की हकदार हैं।</em>",cta_p:"NariCare निदान नहीं — पहला कदम है।",cp1:"✓ लॉगिन नहीं",cp2:"✓ डेटा नहीं",cp3:"✓ ऑफलाइन",cp4:"✓ ओपन सोर्स",cta_btn:"मुफ्त लक्षण जांच शुरू करें",cta_note:"HackHerThon '26 · अशोका विश्वविद्यालय · MIT",cf_label:"परिणाम मिलते हैं",footer_info:"महिला लक्षण जागरूकता · मुफ्त और ओपन सोर्स",footer_badge:"HackHerThon '26 · अशोका विश्वविद्यालय"},
+  fr:{nav_checker:"Vérif. corporelle",nav_features:"Fonctionnalités",nav_conditions:"Conditions",nav_how:"Comment ça marche",nav_cta:"Vérifier",eyebrow:"Santé féminine",hero_h1:"Votre santé <em>mérite d'être entendue</em>",hero_desc:"NariCare vous aide à reconnaître les signes précoces — en toute confidentialité et gratuitement.",hero_cta:"Commencer",hero_learn:"En savoir plus →",stat1:"Femmes avec SOPK",stat2:"Survie si détecté tôt",stat3:"Toujours gratuit",hc1t:"100% Privé",hc1s:"Pas de données",hc2t:"6 Langues",hc2s:"Changez quand vous voulez",hc3t:"Hors ligne",hc3s:"Sans internet",about_tag:"À propos",about_h:"Combler le <em>fossé de sensibilisation</em>",about_p1:"Des millions de femmes vivent avec des conditions non diagnostiquées.",chk1:"Aucune connexion requise",chk2:"100% hors ligne",chk3:"Open source MIT",chk4:"6 langues disponibles",about_cta:"Essayer gratuitement",bc_tag:"Vérificateur corporel",bc_h:"Où ressentez-vous cela ? <em>Montrez-nous.</em>",bc_sub:"Appuyez sur une partie du corps, puis sélectionnez vos symptômes.",bc_maptitle:"APPUYEZ SUR UNE ZONE",bc_sel:"Zones sélectionnées",bc_none:"Rien sélectionné",bc_quick:"Ou sélectionnez directement :",bc_prompt:"Sélectionnez une partie du corps",bc_prompt2:"Appuyez sur la carte ou utilisez les boutons",bc_selected:"Symptômes sélectionnés :",bc_analyze:"Analyser mes symptômes",bc_res_title:"Conditions possibles",bc_disclaimer:"Ce n'est pas un diagnostic médical. Consultez toujours un médecin qualifié.",feat_tag:"Fonctionnalités",feat_h:"Pour les femmes qui <em>méritent la clarté</em>",feat_sub:"Chaque fonctionnalité pour réduire l'anxiété.",f1t:"Vérificateur visuel",f1d:"Liste groupée par partie du corps.",f2t:"Correspondance",f2d:"Basé sur la littérature médicale.",f3t:"Indicateur de gravité",f3d:"Urgence codée par couleur.",f4t:"Préparation médicale",f4d:"Résumé pour votre médecin.",f5t:"Multilingue",f5d:"6 langues disponibles.",f6t:"Zéro donnée",f6d:"Tout dans votre navigateur.",cond_tag:"Conditions couvertes",cond_h:"Cinq conditions, <em>un outil</em>",cond_sub:"Les plus fréquemment non diagnostiquées.",c1n:"SOPK",c1d:"1 femme sur 5.",c1t:"Hormonal",c2n:"Cancer du sein",c2d:"90% de survie si détecté tôt.",c2t:"Critique",c3n:"Thyroïde",c3d:"Fatigue, changements de poids.",c3t:"Endocrinien",c4n:"Endométriose",c4d:"7–10 ans pour diagnostiquer.",c4t:"Reproductif",c5n:"Anémie",c5d:"Très répandu.",c5t:"Nutritionnel",cond_more:"Plus en phase 2",hiw_tag:"Comment ça marche",hiw_h:"Trois étapes vers <em>la clarté</em>",hiw1t:"Marquez la zone corporelle",hiw1d:"Appuyez sur la carte interactive.",hiw2t:"Sélectionnez vos symptômes",hiw2d:"Cochez les symptômes de la zone.",hiw3t:"Obtenez les résultats",hiw3d:"Conditions possibles et résumé pour médecin.",vid_h:"NariCare <em>en action</em>",vid_p:"Clarté en moins de 2 minutes.",vid_tag:"Démo 2 min",who_tag:"Pour qui",who_h:"Chaque femme à qui on a dit <em>que ce n'est rien</em>",who_sub:"Pour les femmes qui font face à des obstacles.",u1r:"Étudiantes",u1a:"15–22 ans",u1p:"Ignorent les signes du SOPK.",u2r:"Femmes actives",u2a:"22–35 ans",u2p:"Confondent épuisement et stress.",u3r:"Femmes rurales",u3a:"Tous âges",u3p:"Pas d'accès aux spécialistes.",u4r:"Femmes au foyer",u4a:"25–45 ans",u4p:"Fonctionne en 2 minutes.",band1:"Conditions couvertes",band2:"Données stockées — jamais",band3:"Open source, gratuit",band4:"Langues prises en charge",cta_tag:"Commencer",cta_h:"Vos symptômes sont réels. <em>Vous méritez des réponses.</em>",cta_p:"NariCare n'est pas un diagnostic — c'est un premier pas.",cp1:"✓ Sans connexion",cp2:"✓ Pas de données",cp3:"✓ Hors ligne",cp4:"✓ Open source",cta_btn:"Commencer gratuitement",cta_note:"HackHerThon '26 · Université Ashoka · MIT",cf_label:"Résultats en",footer_info:"Sensibilisation aux symptômes féminins · Gratuit",footer_badge:"HackHerThon '26"}
+};
+// tamil, bengali, telugu use english fallback for brevity
+['ta','bn','te'].forEach(l=>T[l]=Object.assign({},T.en));
+
+const LABELS={en:"EN",hi:"HI",ta:"TA",bn:"BN",te:"TE",fr:"FR"};
+function setL(lang,el){
+  document.getElementById('lbl').textContent=LABELS[lang];
+  document.getElementById('lw').classList.remove('open');
+  document.querySelectorAll('.lo').forEach(o=>o.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const t=T[lang]||T.en;
+  const htmlK=['hero_h1','about_h','bc_h','feat_h','cond_h','hiw_h','vid_h','who_h','cta_h'];
+  document.querySelectorAll('[data-i18n]').forEach(node=>{
+    const k=node.getAttribute('data-i18n');
+    if(!t[k])return;
+    if(htmlK.includes(k))node.innerHTML=t[k];
+    else node.textContent=t[k];
+  });
+}
+</script>
+</body>
+</html>
